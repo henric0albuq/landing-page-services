@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="130" y1="60" x2="1070" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17242C"/>
+      <stop offset="1" stop-color="#070A0F"/>
+    </linearGradient>
+    <linearGradient id="shape" x1="348" y1="232" x2="807" y2="670" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#83F2D4"/>
+      <stop offset=".52" stop-color="#3FE0B8"/>
+      <stop offset="1" stop-color="#126E65"/>
+    </linearGradient>
+    <filter id="blur" x="170" y="90" width="880" height="760" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <circle cx="585" cy="460" r="284" fill="#3FE0B8" fill-opacity=".2" filter="url(#blur)"/>
+  <path d="M582 200 840 352v196L582 700 324 548V352z" fill="url(#shape)" fill-opacity=".82"/>
+  <path d="m582 200 258 152-258 154-258-154z" fill="#D6FFF4" fill-opacity=".34"/>
+  <path d="m840 352-258 154v194l258-154z" fill="#061A19" fill-opacity=".38"/>
+  <path d="m324 352 258 154v194L324 548z" fill="#0B302B" fill-opacity=".22"/>
+  <circle cx="581" cy="452" r="334" stroke="#3FE0B8" stroke-opacity=".19"/>
+  <circle cx="581" cy="452" r="390" stroke="#3FE0B8" stroke-opacity=".11" stroke-dasharray="4 12"/>
+  <path d="M120 734h960" stroke="#FFFFFF" stroke-opacity=".15"/>
+  <text x="120" y="782" fill="#3FE0B8" font-family="Arial,sans-serif" font-size="16" letter-spacing="5">MOTION DESIGN / EM BREVE</text>
+</svg>
