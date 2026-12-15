@@ -1,13 +1,16 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { FormEvent as ReactFormEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type {
+  ChangeEvent as ReactChangeEvent,
+  FormEvent as ReactFormEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from "react";
 import {
   ArrowUpRight,
   Check,
   GraduationCap,
   Gauge,
   Globe,
-  Instagram,
-  Mail,
   MessageCircle,
   Monitor,
   Smartphone,
@@ -176,10 +179,34 @@ const detailedServices = [
 ];
 
 const projects = [
-  { title: "Landing page de captação", image: "/projects/landing-page.svg", alt: "Arte abstrata de uma landing page em tons de menta" },
-  { title: "Site institucional", image: "/projects/site-institucional.svg", alt: "Arte abstrata de um site institucional em tons de menta" },
-  { title: "Site com motion design", image: "/projects/motion-design.svg", alt: "Arte abstrata com formas em movimento em tons de menta" },
-  { title: "Catálogo online", image: "/projects/catalogo-online.svg", alt: "Arte abstrata de um catálogo digital em tons de menta" },
+  {
+    title: "Landing page de captação",
+    description: "Uma página estratégica para apresentar sua oferta e transformar visitantes em contatos.",
+    features: ["Foco em conversão", "CTA estratégico"],
+    image: "/projects/landing-page.svg",
+    alt: "Ilustração de uma landing page com chamada para ação e painel de resultados",
+  },
+  {
+    title: "Sites sob medida",
+    description: "Um site planejado para refletir sua marca e guiar clientes até o próximo passo.",
+    features: ["Design responsivo", "Estrutura personalizada"],
+    image: "/projects/site-institucional.svg",
+    alt: "Ilustração de um site personalizado com navegação e conteúdo da marca",
+  },
+  {
+    title: "Site com motion design",
+    description: "Animações que dão vida à sua marca sem comprometer a velocidade da experiência.",
+    features: ["Animação fluida", "Performance"],
+    image: "/projects/motion-design.svg",
+    alt: "Ilustração tridimensional de formas em movimento em tons de menta",
+  },
+  {
+    title: "Catálogo online",
+    description: "Apresente seus produtos com fotos e detalhes e facilite pedidos pelo WhatsApp.",
+    features: ["Vitrine digital", "Pedidos no WhatsApp"],
+    image: "/projects/catalogo-online.svg",
+    alt: "Ilustração de um catálogo online com produtos e navegação",
+  },
 ];
 
 const differentiators = [
@@ -736,7 +763,7 @@ function ProcessSection() {
     const timeline = timelineRef.current;
     const line = lineRef.current;
     const section = sectionRef.current;
-    if (!timeline || !line || !section || reducedMotion) return;
+    if (!timeline || !line || !section) return;
 
     const steps = gsap.utils.toArray<HTMLElement>(".process-step", timeline);
     const firstStep = steps[0];
@@ -789,6 +816,8 @@ function ProcessSection() {
           },
         },
       });
+
+      if (reducedMotion) return;
 
       timeline.querySelectorAll<HTMLElement>(".process-step").forEach((step) => {
         const node = step.querySelector<HTMLElement>(".process-node");
@@ -1074,7 +1103,7 @@ function ServicesSection() {
         <p>Cada projeto é feito sob medida: design, código e estratégia pensados para o seu objetivo.</p>
       </header>
 
-      <div className={`services-marquee ${staticMotion ? "services-marquee-static" : ""}`} aria-label={marqueeText}>
+      <div className={`services-marquee ${reducedMotion ? "services-marquee-static" : ""}`} aria-label={marqueeText}>
         <div className="services-marquee-track" ref={marqueeRef} aria-hidden="true">
           <span>{marqueeText}</span>
           <span>{marqueeText}</span>
@@ -1133,6 +1162,10 @@ function ProjectCard({
     const cursor = cursorRef.current;
     if (!cursor || reducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
+    const pointerX = (event.clientX - bounds.left) / bounds.width;
+    const pointerY = (event.clientY - bounds.top) / bounds.height;
+    event.currentTarget.style.setProperty("--card-rotate-x", `${((0.5 - pointerY) * 8).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--card-rotate-y", `${((pointerX - 0.5) * 12).toFixed(2)}deg`);
     gsap.to(cursor, {
       x: event.clientX - bounds.left - 34,
       y: event.clientY - bounds.top - 34,
@@ -1143,7 +1176,9 @@ function ProjectCard({
     });
   };
 
-  const hideCursor = () => {
+  const hideCursor = (event: ReactPointerEvent<HTMLElement>) => {
+    event.currentTarget.style.setProperty("--card-rotate-x", "0deg");
+    event.currentTarget.style.setProperty("--card-rotate-y", "0deg");
     if (cursorRef.current) gsap.to(cursorRef.current, { opacity: 0, duration: 0.2, ease: "power3.out" });
   };
 
@@ -1153,21 +1188,27 @@ function ProjectCard({
       onPointerEnter={moveCursor}
       onPointerMove={moveCursor}
       onPointerLeave={hideCursor}
-      aria-label={`${project.title}, projeto em breve`}
+      aria-label={`${project.title}: ${project.description}`}
     >
-      <div className="project-card-parallax">
-        <img
-          className="project-card-image"
-          src={project.image}
-          alt={project.alt}
-          loading="lazy"
-          decoding="async"
-        />
+      <div className="project-card-visual">
+        <div className="project-card-parallax">
+          <img
+            className="project-card-image"
+            src={project.image}
+            alt={project.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="project-card-shade" />
       </div>
-      <div className="project-card-shade" />
       <div className="project-card-copy">
-        <span className="project-coming-soon">Projeto em breve</span>
+        <span className="project-card-kicker">Solução digital</span>
         <h3 className="font-display">{project.title}</h3>
+        <p className="project-card-description">{project.description}</p>
+        <ul className="project-card-features">
+          {project.features.map((feature) => <li key={feature}>{feature}</li>)}
+        </ul>
       </div>
       <span className="project-card-number">0{index + 1} <span>/ 04</span></span>
       <span ref={cursorRef} className="project-cursor" aria-hidden="true">Ver</span>
@@ -1240,7 +1281,7 @@ function ProjectsSection() {
       <header className="projects-heading">
         <span className="section-eyebrow">O próximo pode ser o seu</span>
         <h2 id="projects-title" className="font-display">Projetos</h2>
-        <p>Em breve, os trabalhos da TRIA aparecem aqui.</p>
+        <p>Conheça algumas soluções digitais que podemos criar para a sua marca.</p>
       </header>
       <div className="projects-track-viewport" ref={viewportRef}>
         <div className="projects-track" ref={trackRef}>
@@ -1417,10 +1458,27 @@ function FaqSection() {
 const whatsappContactUrl =
   "https://wa.me/5561996038347?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20TRIA%20e%20quero%20um%20or%C3%A7amento.";
 
+type ContactFormValues = {
+  name: string;
+  email: string;
+  phone: string;
+  project: string;
+  business: string;
+  budget: string;
+};
+
 function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [formSent, setFormSent] = useState(false);
+  const [formValues, setFormValues] = useState<ContactFormValues>({
+    name: "",
+    email: "",
+    phone: "",
+    project: "",
+    business: "",
+    budget: "",
+  });
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -1448,15 +1506,37 @@ function ContactSection() {
     return () => context.revert();
   }, [reducedMotion]);
 
+  const updateField = (field: keyof ContactFormValues) =>
+    (event: ReactChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const value = event.currentTarget.value;
+      setFormValues((current) => ({ ...current, [field]: value }));
+      setFormSent(false);
+    };
+
+  const formatBudget = (value: string) => {
+    const amount = Number(value);
+    return value && Number.isFinite(amount)
+      ? new Intl.NumberFormat("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+          maximumFractionDigits: 2,
+        }).format(amount)
+      : "";
+  };
+
+  const previewValue = (value: string, fallback: string) => value.trim() || fallback;
+
   const submitToWhatsApp = (event: ReactFormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const message = [
-      "Olá! Vim pelo site da TRIA e quero um orçamento.",
+      "Olá! Vim pelo site da TRIA e quero conversar sobre um projeto.",
       `Nome: ${String(fields.get("name"))}`,
+      `E-mail: ${String(fields.get("email"))}`,
       `WhatsApp: ${String(fields.get("phone"))}`,
       `Tipo de projeto: ${String(fields.get("project"))}`,
-      `Mensagem: ${String(fields.get("message"))}`,
+      `Negócio: ${String(fields.get("business"))}`,
+      `Investimento previsto: ${formatBudget(String(fields.get("budget")))}`,
     ].join("\n");
     const url = `https://wa.me/5561996038347?text=${encodeURIComponent(message)}`;
     setFormSent(true);
@@ -1474,67 +1554,179 @@ function ContactSection() {
       aria-labelledby="contact-title"
     >
       <div className="contact-panel" ref={panelRef}>
-        <div className="contact-copy">
-          <span className="section-eyebrow">Vamos conversar?</span>
-          <h2 id="contact-title" className="font-display">Vamos tirar seu projeto do papel?</h2>
-          <p>Conte rapidamente o que você precisa e receba um orçamento sem compromisso.</p>
-
-          <div className="contact-actions">
-            <a className="contact-action contact-action-primary" href={whatsappContactUrl} target="_blank" rel="noreferrer">
-              <MessageCircle size={20} aria-hidden="true" />
-              <span><strong>WhatsApp</strong><small>(61) 99603-8347</small></span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <a className="contact-action" href="mailto:geral@triasolucoesdigitais.com">
-              <Mail size={20} aria-hidden="true" />
-              <span><strong>E-mail</strong><small>geral@triasolucoesdigitais.com</small></span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <a className="contact-action" href="https://instagram.com/triasolucoesdigitais" target="_blank" rel="noreferrer">
-              <Instagram size={20} aria-hidden="true" />
-              <span><strong>Instagram</strong><small>@triasolucoesdigitais</small></span>
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
+        <form
+          id="contact-briefing-form"
+          className="contact-form contact-form-card"
+          onSubmit={submitToWhatsApp}
+          aria-describedby="contact-form-status"
+        >
+          <div className="contact-form-heading">
+            <span className="section-eyebrow">Vamos conversar?</span>
+            <h2 id="contact-title" className="font-display">Vamos tirar seu projeto do papel?</h2>
+            <p>Preencha o briefing e confira ao lado a mensagem que chegará ao WhatsApp.</p>
           </div>
-        </div>
 
-        <form className="contact-form" onSubmit={submitToWhatsApp}>
-          <h3 className="font-display">Peça seu orçamento</h3>
-          <label>
-            Nome
-            <input name="name" type="text" autoComplete="name" placeholder="Como podemos chamar você?" required />
-          </label>
-          <label>
-            WhatsApp
-            <input
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              placeholder="(61) 99999-9999"
-              pattern="[0-9()+ -]{10,20}"
-              title="Informe um telefone com DDD."
-              required
-            />
-          </label>
-          <label>
-            Tipo de projeto
-            <select name="project" defaultValue="" required>
-              <option value="" disabled>Selecione uma opção</option>
-              {detailedServices.map(({ title }) => <option key={title} value={title}>{title}</option>)}
-            </select>
-          </label>
-          <label>
-            Mensagem
-            <textarea name="message" rows={3} placeholder="Conte um pouco sobre o que você precisa" required />
-          </label>
-          <button className="contact-submit" type="submit">
-            Enviar pelo WhatsApp <ArrowUpRight size={18} aria-hidden="true" />
-          </button>
-          <p className="contact-form-status" role="status" aria-live="polite">
-            {formSent ? "Abrindo o WhatsApp com sua mensagem preenchida..." : "Seus dados serão usados apenas para responder seu pedido."}
+          <div className="contact-fields-grid">
+            <label>
+              Nome
+              <input
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Seu nome"
+                value={formValues.name}
+                onChange={updateField("name")}
+                required
+              />
+            </label>
+            <label>
+              E-mail
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="voce@empresa.com"
+                value={formValues.email}
+                onChange={updateField("email")}
+                required
+              />
+            </label>
+            <label>
+              WhatsApp
+              <input
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                placeholder="(61) 99999-9999"
+                pattern="[0-9()+ -]{10,20}"
+                title="Informe um telefone com DDD."
+                value={formValues.phone}
+                onChange={updateField("phone")}
+                required
+              />
+            </label>
+            <label>
+              Tipo de projeto
+              <select
+                name="project"
+                value={formValues.project}
+                onChange={updateField("project")}
+                required
+              >
+                <option value="" disabled>Selecione uma opção</option>
+                <option value="Landing page">Landing page</option>
+                <option value="Site sob medida">Site sob medida</option>
+              </select>
+            </label>
+            <label>
+              Seu negócio
+              <input
+                name="business"
+                type="text"
+                autoComplete="organization"
+                placeholder="Empresa ou atividade"
+                value={formValues.business}
+                onChange={updateField("business")}
+                required
+              />
+            </label>
+            <label>
+              Quanto pretende investir?
+              <span className="contact-money-field">
+                <span aria-hidden="true">R$</span>
+                <input
+                  name="budget"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder="5000"
+                  value={formValues.budget}
+                  onChange={updateField("budget")}
+                  required
+                />
+              </span>
+            </label>
+          </div>
+
+          <p className="contact-form-status" id="contact-form-status" role="status" aria-live="polite">
+            {formSent
+              ? "Mensagem pronta no WhatsApp. Revise e confirme o envio por lá."
+              : "A prévia é atualizada enquanto você preenche. Seus dados só seguem ao WhatsApp quando você confirmar o envio."}
           </p>
         </form>
+
+        <aside className="contact-preview" aria-labelledby="contact-preview-title">
+          <div className="contact-preview-heading">
+            <span className="section-eyebrow">Prévia da conversa</span>
+            <h3 id="contact-preview-title" className="font-display">Assim sua mensagem vai chegar</h3>
+          </div>
+
+          <div className="contact-phone-stage">
+            <div className="contact-phone">
+              <div className="contact-phone-screen">
+                <div className="phone-status-bar" aria-hidden="true">
+                  <span>9:41</span>
+                  <span className="phone-status-icons"><i /><i /><i /></span>
+                </div>
+                <div className="phone-dynamic-island" aria-hidden="true" />
+                <div className="phone-chat-header">
+                  <span className="phone-back-arrow" aria-hidden="true">‹</span>
+                  <span className="phone-brand-avatar" aria-hidden="true"><MessageCircle size={19} /></span>
+                  <span className="phone-brand-meta">
+                    <strong>TRIA Soluções Digitais</strong>
+                    <small>online</small>
+                  </span>
+                  <span className="phone-header-dots" aria-hidden="true">•••</span>
+                </div>
+
+                <div className="phone-chat-body">
+                  <span className="phone-chat-date">HOJE</span>
+                  <div className="phone-message-bubble">
+                    <p>Olá! Vim pelo site da TRIA e quero conversar sobre um projeto:</p>
+                    <dl className="phone-message-details">
+                      <dt>Nome</dt>
+                      <dd className={formValues.name ? "" : "phone-preview-placeholder"}>
+                        {previewValue(formValues.name, "Seu nome")}
+                      </dd>
+                      <dt>E-mail</dt>
+                      <dd className={formValues.email ? "" : "phone-preview-placeholder"}>
+                        {previewValue(formValues.email, "seu e-mail")}
+                      </dd>
+                      <dt>WhatsApp</dt>
+                      <dd className={formValues.phone ? "" : "phone-preview-placeholder"}>
+                        {previewValue(formValues.phone, "seu número")}
+                      </dd>
+                      <dt>Projeto</dt>
+                      <dd className={formValues.project ? "" : "phone-preview-placeholder"}>
+                        {previewValue(formValues.project, "tipo de projeto")}
+                      </dd>
+                      <dt>Negócio</dt>
+                      <dd className={formValues.business ? "" : "phone-preview-placeholder"}>
+                        {previewValue(formValues.business, "sua empresa")}
+                      </dd>
+                      <dt>Investimento</dt>
+                      <dd className={formValues.budget ? "" : "phone-preview-placeholder"}>
+                        {formatBudget(formValues.budget) || "valor em R$"}
+                      </dd>
+                    </dl>
+                    <span className="phone-message-time">agora <span aria-label="mensagem enviada">✓✓</span></span>
+                  </div>
+                </div>
+
+                <div className="phone-message-composer" aria-hidden="true">
+                  <span>Mensagem</span>
+                  <span className="phone-composer-icon">+</span>
+                </div>
+                <button className="phone-send-button" type="submit" form="contact-briefing-form">
+                  Enviar mensagem <ArrowUpRight size={17} aria-hidden="true" />
+                </button>
+                <p className="phone-send-note">Você revisa e confirma o envio no WhatsApp.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   );
@@ -1607,6 +1799,7 @@ export default function App() {
     const updateScrollTrigger = () => ScrollTrigger.update();
     const syncLenis = (time: number) => lenis.raf(time * 1000);
 
+    gsap.ticker.lagSmoothing(0);
     lenis.on("scroll", updateScrollTrigger);
     gsap.ticker.add(syncLenis);
 
